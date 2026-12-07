@@ -1,0 +1,75 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  lint:
+    name: Lint (ruff)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: python -m pip install --upgrade pip
+      - run: pip install -e ".[dev]"
+      - run: ruff check src tests scripts
+      - run: ruff format --check src tests scripts
+
+  test:
+    name: Tests (${{ matrix.os }}, Python ${{ matrix.python }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+        python: ["3.11", "3.12"]
+    env:
+      QT_QPA_PLATFORM: offscreen
+      # Keep Qt away from GPU/display probing on headless runners.
+      QT_OPENGL: software
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+          cache: pip
+      - run: python -m pip install --upgrade pip
+      - run: pip install -e ".[dev]"
+      - run: pytest -q
+      - name: Replay smoke test (no GUI)
+        run: |
+          python scripts/generate_demo_dataset.py --output demo_dataset --bars 400
+          python -m binary_bot.main --data-mode replay --replay-dataset demo_dataset --diagnostics smoke-bundle.zip
+        shell: bash
+
+  research:
+    name: Research CLI smoke test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: python -m pip install --upgrade pip
+      - run: pip install -e ".[dev]"
+      - run: |
+          python scripts/generate_demo_dataset.py --output demo_dataset --bars 400
+          python -m binary_bot.research.cli describe --dataset demo_dataset
+          python -m binary_bot.research.cli backtest --dataset demo_dataset --report report.md --json result.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: research-report
+          path: |
+            report.md
+            result.json
