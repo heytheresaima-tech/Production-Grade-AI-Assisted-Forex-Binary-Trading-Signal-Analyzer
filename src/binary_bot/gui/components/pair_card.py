@@ -101,6 +101,7 @@ class PairCard(Card):
         mid = data.get("mid")
         bid = data.get("bid")
         ask = data.get("ask")
+        has_tick = bid is not None and ask is not None
         self.price_label.setText(format_price(mid, digits))
         if bid is not None and ask is not None:
             spread = data.get("spread_points")
@@ -147,7 +148,7 @@ class PairCard(Card):
         else:
             self.regime_label.setText("—")
             self.regime_label.setStyleSheet("")
-            self.regime_caption.setText("regime pending")
+            self.regime_caption.setText("regime pending" if has_tick else "waiting for data")
 
         signal = data.get("last_signal")
         if signal:
@@ -173,7 +174,9 @@ class PairCard(Card):
                 f"color: {COLORS['text_muted']};" if not actionable else f"color: {COLORS['text']};"
             )
         else:
-            self.strategy_label.setText("strategies: evaluating…")
+            self.strategy_label.setText(
+                "strategies: evaluating…" if has_tick else "waiting for the first quote"
+            )
 
         suppression = data.get("last_suppression")
         candidate = data.get("candidate")

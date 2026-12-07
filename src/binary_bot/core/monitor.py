@@ -222,9 +222,7 @@ class MarketMonitor:
         state = self.source.start()
         usable = getattr(state, "is_usable", False)
         if not usable:
-            self.health.update(
-                "feed", HealthState.ERROR, f"data source state: {getattr(state, 'value', state)}"
-            )
+            self.health.update("feed", HealthState.ERROR, self._feed_detail(state))
             self.health.update("scheduler", HealthState.ERROR, "no data source")
             self._paused_reason = "data source unavailable"
             self._log.error("Market monitor started without a usable data source")
@@ -342,9 +340,16 @@ class MarketMonitor:
             self.health.update("feed", HealthState.OK, "reconnected")
             self.set_paused(None)
             return True
-        self.health.update("feed", HealthState.ERROR, f"data source state: {getattr(state, 'value', state)}")
+        self.health.update("feed", HealthState.ERROR, self._feed_detail(state))
         self._stop.wait(1.0)
         return False
+
+    @staticmethod
+    def _feed_detail(state: Any) -> str:
+        """Human-readable feed failure: state label plus the actionable hint."""
+        label = getattr(state, "label", None) or getattr(state, "value", str(state))
+        guidance = getattr(state, "guidance", "") or ""
+        return f"{label} — {guidance}" if guidance else str(label)
 
     def _advance_replay(self) -> None:
         if not isinstance(self.source, ReplayDataSource):

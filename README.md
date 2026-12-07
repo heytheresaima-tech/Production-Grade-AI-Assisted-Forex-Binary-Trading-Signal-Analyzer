@@ -339,6 +339,11 @@ multi-monitor DPI quirks, and long-running soak tests. Those are listed in the
 
 ## Troubleshooting
 
+Without a terminal the application still opens and explains the problem instead
+of failing silently:
+
+![Dashboard without MT5](docs/screenshots/08-no-mt5.png)
+
 | Symptom | Cause | Fix |
 |---|---|---|
 | "MT5 package not installed" on Diagnostics | `MetaTrader5` missing or non-Windows | live data requires Windows; replay works everywhere |

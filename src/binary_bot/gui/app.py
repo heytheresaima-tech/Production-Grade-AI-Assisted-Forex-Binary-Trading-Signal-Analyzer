@@ -272,11 +272,9 @@ class MainWindow(QMainWindow):
         )
         self.health_dot.set_colour(colour)
         self.health_label.setText(f"Health: {overall}")
-        paused = monitor.get("paused_reason")
-        self.statusBar().showMessage(
-            f"Signal eligibility suspended — {paused}" if paused else "",
-            3000,
-        )
+        # The paused reason is shown on the dashboard banner; a transient
+        # status-bar message would overlap the permanent disclaimer there.
+        self.statusBar().clearMessage()
 
     def _on_signal(self, signal: Any) -> None:
         if signal is None:
