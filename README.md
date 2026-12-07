@@ -91,7 +91,7 @@ not a marketing asset.
 
 ### Requirements
 
-* Python **3.11–3.13** (tested on 3.11 and 3.12).
+* Python **3.11–3.13**. The suite is verified here on 3.11; CI targets 3.11 and 3.12 on Linux and Windows.
 * Windows 10/11 for live MT5 data; Linux/macOS work for the GUI and replay.
 * MetaTrader 5 **optional**: the application starts without it and explains
   what is missing.
