@@ -8,7 +8,7 @@ from PySide6.QtCore import Qt
 from PySide6.QtWidgets import QGridLayout, QHBoxLayout, QLabel, QVBoxLayout, QWidget
 
 from binary_bot.gui.theme.theme import COLORS
-from binary_bot.gui.widgets import Badge, CandleStrip, Card, MetricTile, StatusDot, format_price
+from binary_bot.gui.widgets import Badge, Card, MetricTile, Sparkline, StatusDot, format_price
 
 REGIME_COLOURS = {
     "trending_up": COLORS["call"],
@@ -69,7 +69,7 @@ class PairCard(Card):
         price_row.addLayout(regime_column)
         self.body.addLayout(price_row)
 
-        self.spark = CandleStrip([], parent=self, height=46)
+        self.spark = Sparkline([], parent=self, height=46)
         self.body.addWidget(self.spark)
 
         metrics = QGridLayout()
@@ -198,11 +198,6 @@ class PairCard(Card):
 
         closes = data.get("closes") or []
         if len(closes) >= 2:
-            bars = []
-            for index in range(len(closes) - 1):
-                open_price = closes[index]
-                close_price = closes[index + 1]
-                bars.append(
-                    (open_price, max(open_price, close_price), min(open_price, close_price), close_price)
-                )
-            self.spark.set_bars(bars[-40:])
+            window = [float(value) for value in closes[-60:]]
+            colour = COLORS["call"] if window[-1] >= window[0] else COLORS["put"]
+            self.spark.set_values(window, colour=colour)
