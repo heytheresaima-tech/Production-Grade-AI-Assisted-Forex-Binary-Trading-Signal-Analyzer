@@ -217,6 +217,12 @@ Pipeline stages, in order:
 6. **Resolution** — a background resolver settles each signal at expiry and
    stores the outcome; unresolved rows stay visible as such.
 
+A signal is never shown without context: the pair cards plot the trailing
+60 minutes, and the detail view reports the candle, the publication instant and
+the expiry, so the minimum three-minute informational horizon is always
+exceeded. The contract horizon itself stays at one minute — the tool does not
+invent longer expiries.
+
 Every suppression is written with a reason code (`insufficient_evidence`,
 `conflict`, `regime_unsuitable`, `no_entry_tick`, `late_publication`,
 `duplicate`, `paused`, …) and surfaced in the dashboard's *Why no signal?* card.
