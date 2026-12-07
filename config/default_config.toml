@@ -1,0 +1,123 @@
+# ============================================================================
+# Binary Bot - default configuration
+#
+# This file documents every supported setting and its default value.
+# DO NOT edit it to change behaviour: create a user configuration instead.
+#   Windows: %LOCALAPPDATA%\BinaryBot\config.toml
+#   Any OS:  <repository>/config/local_config.toml (development only)
+# Any value present in the user configuration overrides this file.
+# ============================================================================
+
+[app]
+# Name shown in the window title and reports.
+name = "Binary Bot"
+# "mt5" = live read-only market data from an installed MetaTrader 5 terminal.
+# "replay" = deterministic replay of a local historical dataset, used for
+# research and for the packaged GUI demo. Replay is ALWAYS labelled in the UI
+# and never presented as live market activity.
+data_mode = "mt5"
+# Log level: DEBUG, INFO, WARNING, ERROR, CRITICAL
+log_level = "INFO"
+# Days to keep signal records / diagnostic events before pruning.
+retention_days = 365
+# Dataset used when data_mode = "replay" (CSV or Parquet with M1 bars).
+# Replay is clearly labelled in the UI and is never presented as live data.
+replay_dataset = ""
+# Playback speed as a multiple of real time (12 = one M1 candle every 5 s).
+replay_speed = 12.0
+
+[mt5]
+# Path to terminal64.exe. Leave empty for automatic discovery.
+terminal_path = ""
+# Start the terminal automatically when it is installed but not running.
+auto_start_terminal = true
+# Seconds to wait for terminal initialisation before reporting a timeout.
+startup_timeout_s = 30.0
+# Login credentials are NOT supported by design: the running terminal keeps
+# its own authenticated session. Do not add them here.
+
+[symbols]
+# Re-evaluated at startup: the connector detects the broker's real suffixes
+# (EURUSD, EURUSD.a, EURUSDm, EURUSD.raw ...) instead of assuming one scheme.
+monitored = ["EURUSD", "GBPUSD", "USDJPY", "USDCHF", "AUDUSD"]
+# Optional explicit mapping, e.g. { EURUSD = "EURUSDm" }. Empty = auto-detect.
+mapping = {}
+# Reject ticks older than this many seconds (data freshness gate).
+max_tick_age_s = 5.0
+# Minimum completed M1 bars required before strategies may evaluate.
+min_history_bars = 500
+# Maximum acceptable spread in points; 0 disables the gate.
+max_spread_points = 30
+
+[timing]
+# A signal must be published within this many seconds of the M1 boundary,
+# otherwise it is suppressed (never back-dated).
+max_publication_latency_s = 3.0
+# Tolerated difference between the MT5 server clock and local UTC.
+max_clock_drift_s = 2.0
+# Number of consecutive failed candle-boundary detections before the
+# synchronizer reports itself as degraded.
+max_missed_boundaries = 2
+
+[strategies]
+# Strategy activation. A strategy is only listed as active here once its
+# research acceptance criteria are met (see docs/STRATEGIES.md).
+structure = true
+momentum = true
+volatility = true
+liquidity = true
+statistical = false   # research-only by default: not yet out-of-sample validated
+
+[strategies.params]
+# Parameters are intentionally minimal; each strategy documents its ranges.
+atr_period = 14
+adx_period = 14
+rsi_period = 14
+bb_period = 20
+bb_std = 2.0
+swing_lookback = 3
+stat_min_samples = 250
+
+[signals]
+# Minimum number of independent strategies that must agree on the direction.
+min_agreeing_strategies = 2
+# Minimum weighted consensus score (0..1 scale after normalisation).
+min_consensus_score = 0.45
+# Suppress the signal when the strongest opposing evidence exceeds this ratio
+# of the supporting evidence.
+max_conflict_ratio = 0.55
+# Cooldown in candles per symbol after a published signal.
+cooldown_candles = 0
+# Per-strategy reliability weights used by the conflict resolver. These are
+# research priors, NOT calibrated win probabilities, and are documented in
+# docs/STRATEGIES.md.
+weights = { structure = 1.0, momentum = 1.0, volatility = 0.8, liquidity = 0.9, statistical = 1.0 }
+
+[research]
+# Default historical window and payout assumptions for backtests/reports.
+default_days = 180
+# Net payout ratio of a winning binary contract (profit / stake).
+# 0.85 = an 85% payout. Break-even win rate = 1 / (1 + 0.85) = 54.05%.
+net_payout_ratio = 0.85
+# Entry price source in research: "bar_open" (default), "bar_close" or "mid".
+entry_price_mode = "bar_open"
+# Outcome classification: "close" compares candle close to entry,
+# "next_tick_mid" is only available with tick data.
+outcome_mode = "close"
+walk_forward_train_days = 60
+walk_forward_test_days = 20
+bootstrap_iterations = 2000
+
+[gui]
+theme = "dark"
+# Windows scaling is handled by Qt; this only affects base font size.
+font_scale = 1.0
+refresh_interval_ms = 500
+confirm_on_exit = true
+max_feed_rows = 200
+
+[storage]
+# Empty = platform user-data directory. Never point this into Program Files.
+database_path = ""
+backup_on_startup = true
+backup_keep = 5

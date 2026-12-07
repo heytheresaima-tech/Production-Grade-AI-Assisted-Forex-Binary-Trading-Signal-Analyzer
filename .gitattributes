@@ -1,0 +1,18 @@
+* text=auto eol=lf
+
+*.py       text diff=python
+*.md       text
+*.toml     text
+*.yml      text
+*.yaml     text
+*.json     text
+*.spec     text
+*.qss      text
+
+*.png      binary
+*.ico      binary
+*.ttf      binary
+*.exe      binary
+*.zip      binary
+
+requirements.lock text eol=lf

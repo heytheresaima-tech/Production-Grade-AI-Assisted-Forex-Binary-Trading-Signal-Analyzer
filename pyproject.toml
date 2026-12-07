@@ -1,0 +1,112 @@
+[build-system]
+requires = ["setuptools>=69", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "binary-bot"
+version = "1.0.0"
+description = "Binary Bot - AI-assisted Forex binary trading signal analyzer (MT5, signal-only, M1)"
+readme = "README.md"
+requires-python = ">=3.11,<3.14"
+license = { text = "MIT" }
+authors = [{ name = "Binary Bot contributors" }]
+keywords = ["forex", "metatrader5", "signals", "quantitative-research", "desktop"]
+classifiers = [
+  "Development Status :: 5 - Production/Stable",
+  "Environment :: Win32 (MS Windows)",
+  "Intended Audience :: Financial and Insurance Industry",
+  "License :: OSI Approved :: MIT License",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Topic :: Office/Business :: Financial :: Investment",
+]
+dependencies = [
+  "numpy>=1.26,<3",
+  "pandas>=2.2,<4",
+  "pydantic>=2.7,<3",
+  "PySide6>=6.7,<6.11",
+]
+
+[project.optional-dependencies]
+mt5 = ["MetaTrader5>=5.0.45; sys_platform == 'win32'"]
+dev = [
+  "pytest>=8.2",
+  "pytest-cov>=5.0",
+  "pytest-qt>=4.4",
+  "ruff>=0.6",
+  "mypy>=1.10",
+  "pip-audit>=2.7",
+  "pyinstaller>=6.6",
+]
+
+[project.scripts]
+binary-bot = "binary_bot.main:main"
+binary-bot-research = "binary_bot.research.cli:main"
+
+[project.urls]
+Homepage = "https://github.com/heytheresaima-tech/Production-Grade-AI-Assisted-Forex-Binary-Trading-Signal-Analyzer"
+Issues = "https://github.com/heytheresaima-tech/Production-Grade-AI-Assisted-Forex-Binary-Trading-Signal-Analyzer/issues"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+binary_bot = ["gui/theme/*.qss", "resources/*.json"]
+
+[tool.pytest.ini_options]
+minversion = "8.0"
+testpaths = ["tests"]
+pythonpath = ["src"]
+addopts = "-ra --strict-markers"
+markers = [
+  "gui: tests that require a Qt display (uses offscreen platform)",
+  "integration: tests that exercise several subsystems together",
+  "slow: long-running research/statistical tests",
+  "windows: requires Windows + MT5 terminal",
+]
+filterwarnings = ["error::FutureWarning"]
+
+[tool.coverage.run]
+source = ["binary_bot"]
+branch = true
+omit = ["src/binary_bot/gui/theme/*"]
+
+[tool.coverage.report]
+exclude_lines = ["pragma: no cover", "if TYPE_CHECKING:", "raise NotImplementedError", "if __name__ == .__main__.:"]
+
+[tool.ruff]
+line-length = 110
+target-version = "py311"
+src = ["src", "tests", "scripts"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "N", "UP", "B", "C4", "SIM", "RET", "ARG", "PTH", "PL", "RUF"]
+ignore = [
+  "PLR0911", "PLR0912", "PLR0913", "PLR0915",  # explicit, documented branches are fine in quant code
+  "PLR2004",  # magic values are named as module constants in most cases
+  "PLC0415",  # lazy imports are deliberate (MetaTrader5 is Windows-only, Qt is optional)
+  "RUF001", "RUF002", "RUF003",  # unicode hyphens in docs/comments
+]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["S101", "PLR2004", "ARG001", "ARG002"]
+"src/binary_bot/storage/migrations.py" = ["E501"]  # SQL is clearer on one line
+"src/binary_bot/storage/repositories.py" = ["E501"]
+"scripts/**" = ["PTH", "T201"]
+
+[tool.ruff.lint.isort]
+known-first-party = ["binary_bot"]
+
+[tool.mypy]
+python_version = "3.11"
+warn_unused_configs = true
+warn_redundant_casts = true
+warn_unused_ignores = true
+no_implicit_optional = true
+check_untyped_defs = true
+ignore_missing_imports = true
+exclude = ["build/", "dist/"]
+
+[[tool.mypy.overrides]]
+module = ["MetaTrader5.*", "pandas.*", "numpy.*"]
+ignore_missing_imports = true
