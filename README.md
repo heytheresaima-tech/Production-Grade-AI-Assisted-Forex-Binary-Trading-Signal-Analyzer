@@ -31,6 +31,9 @@ evidence agrees and every data-quality gate passes. It never places an order.
   ticket management, no account credentials. The MT5 integration is read-only.
 * **Not a predictor.** Strategies emit a *score*, never a probability. The UI
   labels it "strength" precisely because it is not calibrated.
+* **No LLM or ML model at runtime.** Despite the repository name, every
+  decision comes from documented rules and indicators. Nothing is sent to a
+  third-party service; the application works fully offline.
 * **Not a profitability claim.** See [Research](#research-and-backtesting) and
   the [disclaimer](#disclaimer).
 
